@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lado Bom & Crédito Real | Gestão de Portfólio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #F8F9FA;
+            --sidebar-bg: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --accent-purple: #4B2E83;
+            --accent-orange: #FF6B35;
+            --text-main: #1A1D23;
+            --text-dim: #64748B;
+            --border-color: #E2E8F0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            --card-radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo-container {
+            margin-bottom: 50px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-img {
+            max-width: 180px;
+            height: auto;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            background: rgba(75, 46, 131, 0.05);
+            color: var(--accent-purple);
+        }
+
+        .nav-item:hover:not(.active) {
+            background: #F1F5F9;
+            color: var(--text-main);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            margin-left: 260px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin: 0;
+            color: var(--accent-purple);
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-purple);
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Progress Bar */
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #EDF2F7;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-orange);
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+
+        /* Tables & Lists */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 12px;
+            color: var(--text-dim);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .badge-orange {
+            background: rgba(255, 107, 53, 0.1);
+            color: var(--accent-orange);
+        }
+
+        .badge-purple {
+            background: rgba(75, 46, 131, 0.1);
+            color: var(--accent-purple);
+        }
+
+        .badge-green {
+            background: rgba(34, 197, 94, 0.1);
+            color: #16A34A;
+        }
+
+        /* Kanban Layout */
+        .kanban {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .kanban-col {
+            background: #F1F5F9;
+            border-radius: 12px;
+            padding: 16px;
+            min-height: 500px;
+        }
+
+        .kanban-header {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .kanban-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .gold-button {
+            background: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .coda-button {
+            background: #000000;
+            color: #FFFFFF;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .smart-input {
+            width: 100%;
+            background: #F1F5F9;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-container">
+            <img src="file:///Users/ryansilva/Downloads/Organograma - CR/lado-bom-seguros-documentacao-logo.svg"
+                alt="Lado Bom" class="logo-img">
+        </div>
+        <nav>
+            <div class="nav-item active" onclick="switchView('dashboard', this)">
+                <i class="fas fa-th-large"></i> Dashboard
+            </div>
+            <div class="nav-item" onclick="switchView('production', this)">
+                <i class="fas fa-chart-line"></i> Produção
+            </div>
+            <div class="nav-item" onclick="switchView('initiatives', this)">
+                <i class="fas fa-rocket"></i> Iniciativas
+            </div>
+            <div class="nav-item" onclick="switchView('meetings', this)">
+                <i class="fas fa-comments"></i> Reuniões
+            </div>
+            <div class="nav-item" onclick="switchView('settings', this)">
+                <i class="fas fa-cog"></i> Ajustes
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <div>
+                <h1 id="view-title">Dashboard</h1>
+                <p style="color: var(--text-dim); font-size: 0.9rem; margin-top: 4px;">Vertical CR (Crédito Real)</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <a href="https://coda.io/d/_dNqBfudo5pw/Numerologia-da-Parceria_suPYfk8d#Acompanhamento-de-Producao-Mensalizado_tu86NxF6"
+                    target="_blank" class="coda-button">
+                    <i class="fas fa-external-link-alt"></i> Produção no Coda
+                </a>
+            </div>
+        </header>
+
+        <!-- DASHBOARD VIEW -->
+        <div id="dashboard" class="view-section active">
+            <section class="stats-grid">
+                <div class="stat-card" style="border-bottom: 3px solid var(--accent-orange)">
+                    <div class="stat-label">Produção Jan</div>
+                    <div class="stat-value">R$ 201.937,93</div>
+                </div>
+                <div class="stat-card" style="border-bottom: 3px solid var(--accent-purple)">
+                    <div class="stat-label">Rebate Final Jan</div>
+                    <div class="stat-value">R$ 187.756,01</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Projetos Ativos</div>
+                    <div class="stat-value">12</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pendências</div>
+                    <div class="stat-value">5</div>
+                </div>
+            </section>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+                <div class="main-col">
+                    <section class="glass-card">
+                        <h3 style="margin: 0 0 20px 0; color: var(--accent-purple)">Monitoramento de Metas (Top 3)</h3>
+                        <div style="margin-bottom: 18px;">
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600;">
+                                <span>Incêndio</span>
+                                <span>R$ 1.9M <span style="font-weight: 400; color: var(--text-dim)">(Meta
+                                        Plan)</span></span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: 8.5%;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 18px;">
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600;">
+                                <span>Condomínio</span>
+                                <span>R$ 200k <span style="font-weight: 400; color: var(--text-dim)">(Meta
+                                        Plan)</span></span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: 15%; background: var(--accent-purple);"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="glass-card">
+                        <h3 style="margin: 0 0 15px 0; color: var(--accent-purple)">Projetos Urgentes</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="font-weight: 600;">Renovação Contrato Master</td>
+                                    <td><span class="badge badge-orange">Execução</span></td>
+                                    <td><button class="gold-button"
+                                            style="padding: 4px 8px; font-size: 0.75rem;">Ver</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </section>
+                </div>
+
+                <div class="side-col">
+                    <section class="glass-card" style="background: rgba(255, 107, 53, 0.02)">
+                        <h3 style="margin: 0 0 12px 0; color: var(--accent-purple); font-size: 0.9rem;"><i
+                                class="fas fa-magic" style="color: var(--accent-orange)"></i> Smart Update</h3>
+                        <textarea class="smart-input" id="smartInput" rows="4"
+                            placeholder="Alguma pauta nova?"></textarea>
+                        <button class="gold-button" style="width: 100%; margin-top: 10px;">Salvar no Coda</button>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUÇÃO VIEW (DETAILED MONTH BY MONTH) -->
+        <div id="production" class="view-section">
+            <section class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h3 style="margin: 0; color: var(--accent-purple);">Acompanhamento de Produção Mensalizado</h3>
+                    <div style="font-size: 0.85rem; color: var(--text-dim);">*Dados sincronizados da Tabela Numerologia
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Produto</th>
+                            <th style="width: 15%;">Janeiro</th>
+                            <th style="width: 15%;">Fevereiro</th>
+                            <th style="width: 30%;">Progresso Meta Anual</th>
+                            <th>Meta Rebate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div style="font-weight: 700;">Incêndio</div>
+                            </td>
+                            <td style="color: #16A34A; font-weight: 600;">R$ 46.180</td>
+                            <td>--</td>
+                            <td>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" style="width: 8.5%;"></div>
+                                </div>
+                            </td>
+                            <td>R$ 1.900.000</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="font-weight: 700;">Fiança</div>
+                            </td>
+                            <td style="color: #16A34A; font-weight: 600;">R$ 6.949</td>
+                            <td>--</td>
+                            <td>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" style="width: 12%;"></div>
+                                </div>
+                            </td>
+                            <td>R$ 168.000</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="font-weight: 700;">Prestamista</div>
+                            </td>
+                            <td style="color: #16A34A; font-weight: 600;">R$ 6.389</td>
+                            <td>--</td>
+                            <td>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" style="width: 5.5%;"></div>
+                                </div>
+                            </td>
+                            <td>R$ 155.664</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="font-weight: 700;">Condomínio</div>
+                            </td>
+                            <td style="color: #16A34A; font-weight: 600;">R$ 53.040</td>
+                            <td>--</td>
+                            <td>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" style="width: 15%; background: var(--accent-purple);">
+                                    </div>
+                                </div>
+                            </td>
+                            <td>R$ 200.000</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="font-weight: 700;">Conteúdo</div>
+                            </td>
+                            <td style="color: #64748B;">--</td>
+                            <td>--</td>
+                            <td>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" style="width: 3%;"></div>
+                                </div>
+                            </td>
+                            <td>R$ 310.000</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top: 30px; text-align: center;">
+                    <a href="https://coda.io/d/_dNqBfudo5pw/Numerologia-da-Parceria_suPYfk8d#Acompanhamento-de-Producao-Mensalizado_tu86NxF6"
+                        target="_blank" class="gold-button">
+                        <i class="fas fa-edit"></i> Atualizar Produção no Coda
+                    </a>
+                </div>
+            </section>
+        </div>
+
+        <!-- INICIATIVAS VIEW (KANBAN) -->
+        <div id="initiatives" class="view-section">
+            <div class="kanban">
+                <div class="kanban-col">
+                    <div class="kanban-header"><span>A FAZER</span><span class="badge"
+                            style="background: rgba(0,0,0,0.05); color: #64748B;">4</span></div>
+                    <div class="kanban-card">
+                        <span class="badge badge-purple" style="margin-bottom: 10px;">Prioridade Alta</span>
+                        <div style="font-weight: 700; margin-bottom: 10px;">Ajuste de Fluxo Prestamista</div>
+                        <div style="font-size: 0.75rem; color: var(--text-dim);">Pauta: Mapear gargalos de adesão</div>
+                    </div>
+                </div>
+                <div class="kanban-col">
+                    <div class="kanban-header"><span>EM EXECUÇÃO</span><span class="badge badge-orange">2</span></div>
+                    <div class="kanban-card" style="border-left: 4px solid var(--accent-orange);">
+                        <span class="badge"
+                            style="background: rgba(239, 68, 68, 0.1); color: #EF4444; margin-bottom: 10px;">Crítico</span>
+                        <div style="font-weight: 700; margin-bottom: 5px;">Renovação Contrato Master</div>
+                        <div style="font-size: 0.75rem; color: var(--text-dim);"><i class="far fa-calendar"></i> 25 de
+                            Fev</div>
+                    </div>
+                </div>
+                <div class="kanban-col">
+                    <div class="kanban-header"><span>CONCLUÍDO</span><span class="badge badge-green">15</span></div>
+                    <div class="kanban-card">
+                        <span class="badge badge-green" style="margin-bottom: 10px;">Pronto</span>
+                        <div style="font-weight: 700;">Lançamento Dash V3</div>
+                        <div style="font-size: 0.75rem; color: #16A34A; margin-top: 5px;"><i
+                                class="fas fa-check-circle"></i> 13 Fev</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REUNIÕES VIEW -->
+        <div id="meetings" class="view-section">
+            <section class="glass-card">
+                <h3 style="margin: 0 0 20px 0; color: var(--accent-purple)">Pautas e Reuniões</h3>
+                <div
+                    style="background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; text-align: center;">
+                    <p style="color: var(--text-dim);">Sincronizando pautas do Coda...</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- AJUSTES VIEW -->
+        <div id="settings" class="view-section">
+            <section class="glass-card">
+                <h3 style="margin: 0 0 15px 0; color: var(--accent-purple)">Ajustes e Configurações</h3>
+                <p style="color: var(--text-dim); font-size: 0.9rem;">Configurações de integração com Coda e
+                    preferências.</p>
+                <div style="margin-top: 20px;">
+                    <div style="font-weight: 600; margin-bottom: 5px;">Token Coda API</div>
+                    <code
+                        style="background: #F1F5F9; padding: 4px 8px; border-radius: 4px; display: block;">21a696ce-22b5-4464-bb4c-09a9886df950</code>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <script>
+        function switchView(viewId, element) {
+            const titles = { 'dashboard': 'Dashboard', 'production': 'Produção', 'initiatives': 'Iniciativas', 'meetings': 'Reuniões', 'settings': 'Ajustes' };
+            document.getElementById('view-title').innerText = titles[viewId];
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
